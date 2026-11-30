@@ -59,6 +59,7 @@
   .opts{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
   .opt,.lim{background:#fff;border:1px solid var(--line);border-radius:8px;padding:16px;text-align:left;display:block;width:100%}
   .lim{background:var(--card)}
+  .opt:disabled{opacity:.45;cursor:not-allowed}
   .opt.on,.lim.on{background:var(--blue-bg);border:2px solid #385cf8;padding:15px}
   .oh{display:flex;gap:10px;align-items:flex-start;font-size:18px;font-weight:600;line-height:22px}
   .lim .oh{font-size:20px;font-weight:700;align-items:center;line-height:26px}
@@ -207,6 +208,7 @@
                 <button class="opt on" data-opt="dpp"><div class="oh"><span class="rd"></span>Damage Protection Program</div><div class="od">Maximize profit by making your guests pay a protection fee, and each stay is covered up to your chosen limit.</div><span class="lk">Learn more</span></button>
                 <button class="opt" data-opt="both"><div class="oh"><span class="rd"></span>Security Deposit + Damage Protection Program</div><div class="od">Activate both options and let your guests decide what's the best match to their needs.</div></button>
               </div>
+              <div class="note" id="optNote"><svg width="15" height="15"><use href="#i-info"/></svg>Security Deposit is not available while you pay the Damage Protection: guests are not asked to pay anything.</div>
             </div>
 
             <div class="sec" id="s-dpp">
@@ -228,6 +230,7 @@
                   <span class="tip" tabindex="0"><svg width="15" height="15"><use href="#i-info"/></svg><span class="bub">You pay the protection. It is activated on the check-in date of every booking that has at least one registered guest. The cost is added to your wallet as Damage Protection and deducted at the end of the month. If you delete the booking before the check-in date, you are not charged; if you delete it on that date or later, you are still charged. The guest doesn't see anything.</span></span>
                 </button>
               </div>
+              <div class="note" id="hostNote"><svg width="15" height="15"><use href="#i-info"/></svg>To pay the protection yourself, choose Damage Protection Program only. When you pay, guests don't pay anything, so a security deposit can't be collected.</div>
               <div class="how" id="how">
                 <b class="t">How you are charged</b>
                 <div class="r"><svg width="16" height="16"><use href="#i-check"/></svg><span>The protection is activated on the <b>check-in date</b> of every booking that has <b>at least one registered guest</b>.</span></div>
@@ -312,7 +315,13 @@ function render(){
   each('#opts .opt',function(b){b.classList.toggle('on',b.dataset.opt===cur.opt)});
   each('#lims .lim',function(b){b.classList.toggle('on',+b.dataset.plan===cur.plan)});
   each('#payer button',function(b){b.classList.toggle('on',b.dataset.payer===cur.payer)});
-  var dpp=cur.opt!=='deposit', host=dpp&&cur.payer==='host';
+  var dpp=cur.opt!=='deposit';
+  if(cur.opt==='both')cur.payer='guest';
+  var host=cur.opt==='dpp'&&cur.payer==='host';
+  each('#opts .opt',function(b){b.disabled=host&&b.dataset.opt!=='dpp'});
+  $('optNote').classList.toggle('show',host);
+  each('#payer button',function(b){b.classList.toggle('on',b.dataset.payer===cur.payer);b.disabled=cur.opt==='both'&&b.dataset.payer==='host'});
+  $('hostNote').classList.toggle('show',cur.opt==='both');
   $('s-dpp').hidden=$('s-payer').hidden=$('s-rev').hidden=!dpp;
   $('how').classList.toggle('show',host);
   if(host)cur.fee='without';
