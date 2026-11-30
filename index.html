@@ -1,258 +1,348 @@
 <!doctype html>
-<html lang="es">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Property Protection · quién paga el Damage Protection</title>
+<title>Dashboard · Property Protection · who pays</title>
 <style>
   :root{
-    --blue:#385bf8; --blue-soft:#eef1ff; --navy:#161643; --text:#2b2b44; --muted:#6b6f88;
-    --bg:#f5f6fa; --card:#fff; --soft:#f3f4f8; --green:#1f9d6b; --green-soft:#e7f6ef;
-    --amber:#a66300; --amber-soft:#fff4e0; --shadow:0 1px 2px rgba(22,22,67,.06),0 4px 16px rgba(22,22,67,.05);
+    --navy:#161643; --muted:#6b6b95; --blue:#385bf8; --blue-bg:#eff6ff; --line:#e5e6ee; --line2:#dedeeb;
+    --soft:#f4f6f8; --card:#fafafa; --page:#fdfdff; --btn-line:#cecede; --green:#12a150; --green-bg:#e8f8ee; --red:#d92d4b;
   }
   *{box-sizing:border-box}
-  body{margin:0;font:14px/1.5 -apple-system,BlinkMacSystemFont,"Inter","Segoe UI",Roboto,sans-serif;color:var(--text);background:var(--bg)}
-  button{font:inherit;cursor:pointer}
-  .app{display:grid;grid-template-columns:232px 1fr;min-height:100vh}
+  html,body{height:100%}
+  body{margin:0;font:400 16px/24px "ProximaNova","Proxima Nova",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;color:var(--navy);background:var(--page)}
+  button{font:inherit;color:inherit;cursor:pointer}
+  svg{flex:none}
+  .shell{display:grid;grid-template-columns:59px 1fr;height:100vh}
 
-  /* Sidebar */
-  .side{background:var(--card);padding:20px 12px;box-shadow:var(--shadow);position:sticky;top:0;height:100vh}
-  .logo{font-weight:700;font-size:20px;color:var(--navy);padding:4px 12px 20px;letter-spacing:-.3px}
-  .nav a{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;color:var(--muted);text-decoration:none;font-weight:500}
-  .nav a.on{background:var(--blue-soft);color:var(--blue)}
-  .nav a i{width:18px;height:18px;border-radius:5px;background:currentColor;opacity:.18;display:inline-block}
-  .nav a.on i{opacity:.35}
+  /* Main rail (collapsed sidebar) */
+  .rail{background:#12123f;display:flex;flex-direction:column;align-items:center;padding:18px 0 14px;gap:6px}
+  .rail .ico{width:38px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#c9cbe6}
+  .rail .ico.on{background:#232368;color:#fff;position:relative}
+  .rail .ico.on:before{content:"";position:absolute;left:-10px;top:8px;bottom:8px;width:3px;border-radius:3px;background:var(--blue)}
+  .rail .sp{flex:1}
+  .rail .av{width:26px;height:26px;border-radius:50%;background:var(--blue);color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center}
 
-  /* Main */
-  .main{padding:28px 40px 120px;max-width:1080px}
-  .crumbs{color:var(--muted);font-size:13px;margin-bottom:6px}
-  h1{margin:0 0 18px;font-size:24px;color:var(--navy);letter-spacing:-.3px}
-  .tabs{display:flex;gap:4px;margin-bottom:24px;background:var(--card);padding:4px;border-radius:10px;width:max-content;box-shadow:var(--shadow)}
-  .tabs span{padding:8px 14px;border-radius:7px;color:var(--muted);font-weight:500}
-  .tabs span.on{background:var(--blue);color:#fff}
+  .right{display:flex;flex-direction:column;min-width:0;height:100vh}
+  .top{height:59px;flex:none;display:flex;align-items:center;gap:10px;padding:0 34px;border-bottom:1px solid var(--line);background:#fff}
+  .top b{font-size:18px;font-weight:700}
+  .pill{font-size:13px;font-weight:600;color:var(--green);background:var(--green-bg);border-radius:20px;padding:1px 10px}
+  .top .dots{margin-left:auto}
+  .body{display:grid;grid-template-columns:230px 1fr;flex:1;min-height:0}
 
-  .card{background:var(--card);border-radius:14px;box-shadow:var(--shadow);padding:24px;margin-bottom:16px}
-  .card h2{margin:0 0 4px;font-size:16px;color:var(--navy)}
-  .card .sub{color:var(--muted);margin:0 0 18px}
-  .row{display:flex;align-items:center;justify-content:space-between;gap:16px}
+  /* Property sub-nav */
+  .sub{border-right:1px solid var(--line);padding:16px 12px;overflow:auto;background:#fff}
+  .sub h3{margin:0 0 20px;padding:0 4px;font-size:16px;font-weight:600;display:flex;justify-content:space-between;align-items:center}
+  .sub a{display:flex;align-items:center;gap:10px;padding:5px 12px;margin:1px 0;border-radius:8px;color:var(--muted);text-decoration:none;font-size:14px;position:relative}
+  .sub a.on{background:var(--blue-bg);color:var(--blue);padding:9px 12px}
+  .sub a.on:before{content:"";position:absolute;left:-6px;top:9px;bottom:9px;width:2px;background:var(--blue);border-radius:2px}
+  .sub hr{border:0;border-top:1px solid var(--line);margin:9px 0}
 
-  .switch{width:40px;height:22px;border-radius:22px;background:var(--blue);position:relative;flex:none}
-  .switch:after{content:"";position:absolute;top:3px;left:21px;width:16px;height:16px;border-radius:50%;background:#fff}
+  .content{overflow:auto;padding:20px 24px 110px}
+  .wrap{max-width:948px;margin:0 auto}
 
-  .plans{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-  .plan{background:var(--soft);border-radius:12px;padding:14px 16px;border:0;text-align:left;color:var(--text)}
-  .plan b{display:block;font-size:15px;color:var(--navy)}
-  .plan small{color:var(--muted)}
-  .plan.on{background:var(--blue-soft);box-shadow:inset 0 0 0 2px var(--blue)}
+  /* Tabs + panel */
+  .tabs{display:flex;gap:4px;margin-bottom:-1px;position:relative}
+  .tab{border:1px solid var(--line);border-radius:8px 8px 0 0;background:var(--soft);color:var(--muted);font-weight:600;padding:5px 14px;display:flex;align-items:center;gap:7px}
+  .tab.on{background:#fff;color:var(--navy);border-bottom-color:#fff}
+  .panel{background:#fff;border:1px solid var(--line);border-radius:0 8px 8px 8px;padding:20px}
+  .sec{padding:0 0 20px}
+  .sec + .sec{border-top:1px solid #f1f1f1;padding-top:24px}
+  .sec:last-child{padding-bottom:0}
+  .h{font-size:18px;font-weight:600;line-height:28px;display:flex;align-items:center;gap:8px}
+  .h.sm{font-size:16px}
+  .h .dots{margin-left:auto;color:var(--navy)}
+  .d{color:var(--muted);margin:10px 0 18px}
 
-  .payer{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-  .opt{background:var(--soft);border-radius:12px;padding:16px;border:0;text-align:left;color:var(--text);display:flex;gap:12px;align-items:flex-start;position:relative}
-  .opt.on{background:var(--blue-soft);box-shadow:inset 0 0 0 2px var(--blue)}
-  .radio{width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 2px #c5c8d8;flex:none;margin-top:2px}
-  .opt.on .radio{box-shadow:inset 0 0 0 5px var(--blue)}
-  .opt b{display:flex;align-items:center;gap:6px;color:var(--navy);font-size:15px}
-  .opt p{margin:4px 0 0;color:var(--muted)}
-  .opt .badge{position:absolute;top:12px;right:12px;font-size:11px;font-weight:600;padding:2px 8px;border-radius:20px;background:var(--green-soft);color:var(--green)}
+  /* Option cards */
+  .opts{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .opt,.lim{background:#fff;border:1px solid var(--line);border-radius:8px;padding:16px;text-align:left;display:block;width:100%}
+  .lim{background:var(--card)}
+  .opt.on,.lim.on{background:var(--blue-bg);border:2px solid #385cf8;padding:15px}
+  .oh{display:flex;gap:10px;align-items:flex-start;font-size:18px;font-weight:600;line-height:22px}
+  .lim .oh{font-size:20px;font-weight:700;align-items:center;line-height:26px}
+  .lim .oh small{font-size:13px;font-weight:400;color:var(--muted)}
+  .rd{width:14px;height:14px;border-radius:50%;border:1.5px solid var(--blue);background:#fff;flex:none;margin-top:4px;position:relative}
+  .lim .rd{margin-top:0}
+  .on > .oh .rd:after{content:"";position:absolute;inset:2.5px;border-radius:50%;background:var(--blue)}
+  .od{color:var(--muted);font-weight:500;line-height:20px;margin:6px 0 0 24px}
+  .lk{color:var(--blue);font-size:15px;font-weight:600;margin:2px 0 0 24px;display:inline-block}
+  .lks{display:flex;gap:14px;margin-bottom:14px}
+  .lks span{color:var(--blue);font-size:15px;display:flex;align-items:center;gap:5px}
+  .lims{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .pc{background:var(--soft);border-radius:8px;padding:8px 14px;margin-top:14px;font-size:15px}
+  .lim.on .pc{background:#e4ecfb}
+  .pc .r{display:flex;justify-content:space-between;align-items:center;padding:3px 0;font-weight:600}
+  .pc .r:first-child{padding-bottom:8px;margin-bottom:6px;border-bottom:1px solid #d4d7e3}
+  .pc small{font-weight:400;font-size:11px;color:var(--muted)}
+  .pc .r span:last-child{font-size:13px}
+
+  /* Segmented control (as in the dashboard) */
+  .seg{display:inline-flex;background:var(--soft);border:1px solid var(--line2);border-radius:6px;padding:2px}
+  .seg button{border:1px solid transparent;background:none;border-radius:6px;height:32px;padding:0 21px;font-size:15px;font-weight:500;color:var(--muted);display:flex;align-items:center;gap:7px}
+  .seg button.on{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600}
+  .seg button:disabled{opacity:.45;cursor:not-allowed}
+  .segrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 
   /* Tooltip */
-  .tip{position:relative;display:inline-flex}
-  .tip .ic{width:16px;height:16px;border-radius:50%;background:#dfe2ee;color:var(--navy);font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;font-style:normal}
-  .tip .bubble{position:absolute;left:50%;bottom:calc(100% + 10px);transform:translateX(-50%);width:320px;background:var(--navy);color:#fff;font-weight:400;font-size:13px;line-height:1.5;padding:12px 14px;border-radius:10px;box-shadow:0 8px 24px rgba(22,22,67,.25);opacity:0;pointer-events:none;transition:opacity .12s;z-index:20}
-  .tip .bubble:after{content:"";position:absolute;top:100%;left:50%;margin-left:-6px;border:6px solid transparent;border-top-color:var(--navy)}
-  .tip:hover .bubble,.tip:focus-within .bubble{opacity:1}
+  .tip{position:relative;display:inline-flex;color:var(--muted);cursor:help}
+  .seg .on .tip{color:#fff}
+  .tip .bub{position:absolute;left:50%;bottom:calc(100% + 10px);transform:translateX(-50%);width:340px;background:var(--navy);color:#fff;font-size:13px;font-weight:400;line-height:19px;text-align:left;padding:10px 12px;border-radius:8px;box-shadow:0 8px 24px rgba(22,22,67,.25);opacity:0;pointer-events:none;transition:opacity .12s;z-index:30;white-space:normal}
+  .tip .bub:after{content:"";position:absolute;top:100%;left:50%;margin-left:-6px;border:6px solid transparent;border-top-color:var(--navy)}
+  .tip:hover .bub,.tip:focus .bub{opacity:1}
+  .tip.l .bub{left:0;transform:none}.tip.l .bub:after{left:14px}
 
-  .how{margin-top:16px;background:var(--soft);border-radius:12px;padding:16px 18px;display:none}
+  .how{background:var(--soft);border-radius:8px;padding:12px 16px;margin-top:16px;font-size:15px;display:none;max-width:760px}
   .how.show{display:block}
-  .how h3{margin:0 0 10px;font-size:14px;color:var(--navy)}
-  .how ul{margin:0;padding:0;list-style:none;display:grid;gap:10px}
-  .how li{display:flex;gap:10px}
-  .how li .n{flex:none;width:22px;height:22px;border-radius:50%;background:#fff;color:var(--blue);font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:center}
-  .how .ok{color:var(--green);font-weight:600}
-  .how .no{color:#c0392b;font-weight:600}
+  .how b.t{display:block;padding-bottom:8px;margin-bottom:8px;border-bottom:1px solid #d4d7e3}
+  .how .r{display:flex;gap:10px;padding:4px 0;line-height:21px}
+  .how .r svg{margin-top:2px;color:var(--blue)}
+  .ok{color:var(--green);font-weight:600}.no{color:var(--red);font-weight:600}
+  .note{display:none;color:var(--muted);font-size:14px;align-items:center;gap:6px;margin-top:10px}
+  .note.show{display:flex}
+  .field{margin-top:14px;display:none}
+  .field.show{display:block}
+  .inp{border:1px solid var(--btn-line);border-radius:6px;height:44px;padding:0 12px;font:inherit;color:var(--navy);width:243px}
+  .sel{background:var(--soft);border:1px solid var(--line2);border-radius:6px;height:40px;width:243px;padding:0 12px;display:flex;align-items:center;justify-content:space-between;color:var(--muted)}
+  .hint{font-size:13px;color:var(--muted);margin-top:4px}
+  .btn{border:1px solid var(--btn-line);background:#fff;border-radius:6px;padding:7px 16px;font-size:15px;display:inline-flex;align-items:center;gap:8px}
+  .btn.pri{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600}
+  .btn.pri:disabled{opacity:.45;cursor:not-allowed}
+  .foot{text-align:center;color:#c5c7dd;font-weight:700;font-size:18px;margin-top:50px}
+  [hidden]{display:none!important}
 
-  .field{display:flex;align-items:center;gap:10px}
-  .input{background:var(--soft);border-radius:8px;padding:9px 12px;width:120px;border:0;font:inherit;color:var(--text)}
-  .disabled{opacity:.45}
-  .note{margin-top:10px;background:var(--amber-soft);color:var(--amber);border-radius:8px;padding:8px 12px;font-size:13px;display:none}
-  .note.show{display:block}
-
-  .savebar{position:fixed;left:232px;right:0;bottom:0;background:var(--card);box-shadow:0 -2px 12px rgba(22,22,67,.08);padding:14px 40px;display:flex;justify-content:flex-end;gap:10px;align-items:center}
-  .savebar .dirty{margin-right:auto;color:var(--muted);font-size:13px}
-  .btn{border:0;border-radius:8px;padding:10px 18px;font-weight:600}
-  .btn.pri{background:var(--blue);color:#fff}
-  .btn.pri:disabled{background:#c5cdf9;cursor:not-allowed}
-  .btn.sec{background:var(--soft);color:var(--navy)}
+  .savebar{position:fixed;left:289px;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:12px 24px;display:none;justify-content:flex-end;align-items:center;gap:10px;z-index:20}
+  .savebar.show{display:flex}
+  .savebar span{margin-right:auto;color:var(--muted);font-size:14px}
 
   /* Modal */
-  .scrim{position:fixed;inset:0;background:rgba(22,22,67,.45);display:none;align-items:center;justify-content:center;z-index:50;padding:20px}
+  .scrim{position:fixed;inset:0;background:rgba(22,22,67,.5);display:none;align-items:center;justify-content:center;z-index:50;padding:20px}
   .scrim.show{display:flex}
-  .modal{background:#fff;border-radius:16px;width:560px;max-width:100%;padding:28px;box-shadow:0 20px 60px rgba(22,22,67,.3)}
-  .modal h2{margin:0 0 8px;font-size:20px;color:var(--navy)}
-  .modal p{margin:0 0 16px;color:var(--text)}
-  .ex{background:var(--soft);border-radius:12px;padding:6px 16px;margin-bottom:8px}
-  .ex .hd{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);padding:8px 0 4px;text-transform:uppercase;letter-spacing:.4px}
-  .ex .r{display:flex;justify-content:space-between;padding:10px 0}
-  .ex .r + .r{box-shadow:inset 0 1px 0 #e3e5ee}
-  .ex .r b{color:var(--navy)}
-  .ex-foot{font-size:12px;color:var(--muted);margin-bottom:18px}
-  .check{display:flex;gap:10px;align-items:flex-start;background:var(--blue-soft);border-radius:10px;padding:12px 14px;margin-bottom:20px;cursor:pointer}
-  .check input{width:18px;height:18px;margin:1px 0 0;accent-color:var(--blue);flex:none}
-  .actions{display:flex;justify-content:flex-end;gap:10px}
-
-  .toast{position:fixed;bottom:84px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:12px 18px;border-radius:10px;box-shadow:0 8px 24px rgba(22,22,67,.25);display:none;z-index:60}
+  .modal{background:#fff;border-radius:8px;width:560px;max-width:100%;padding:24px;box-shadow:0 20px 60px rgba(22,22,67,.3)}
+  .modal h2{margin:0 0 10px;font-size:20px;font-weight:700;line-height:26px}
+  .modal p{margin:0 0 14px;color:var(--muted);font-size:15px;line-height:22px}
+  .ex{background:var(--soft);border-radius:8px;padding:8px 14px;font-size:15px}
+  .ex .r{display:flex;justify-content:space-between;padding:4px 0;font-weight:600}
+  .ex .r:first-child{padding-bottom:8px;margin-bottom:6px;border-bottom:1px solid #d4d7e3}
+  .ex .r span:first-child{font-weight:400}
+  .ex .r:first-child span{font-weight:600}
+  .vat{font-size:13px;color:var(--muted);margin:6px 0 16px}
+  .chk{display:flex;gap:10px;align-items:flex-start;font-size:15px;line-height:21px;margin-bottom:20px;cursor:pointer}
+  .chk input{width:16px;height:16px;margin:3px 0 0;accent-color:var(--blue);flex:none}
+  .acts{display:flex;justify-content:flex-end;gap:10px}
+  .toast{position:fixed;top:20px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;font-size:15px;padding:10px 16px;border-radius:8px;display:none;z-index:60;box-shadow:0 8px 24px rgba(22,22,67,.25)}
   .toast.show{display:block}
 </style>
 </head>
 <body>
-<div class="app">
-  <aside class="side">
-    <div class="logo">Chekin</div>
-    <nav class="nav">
-      <a href="#"><i></i>Inicio</a>
-      <a href="#"><i></i>Reservas</a>
-      <a href="#" class="on"><i></i>Propiedades</a>
-      <a href="#"><i></i>Huéspedes</a>
-      <a href="#"><i></i>Pagos</a>
-      <a href="#"><i></i>Wallet</a>
-      <a href="#"><i></i>Ajustes</a>
-    </nav>
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="i-info" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><circle cx="8" cy="8" r="6.3"/><path d="M8 7.3v3.6M8 5.1v.1"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"><path d="M8 1.7l5 1.8v4c0 3.2-2.2 5.6-5 6.8-2.8-1.2-5-3.6-5-6.8v-4z"/><path d="M6 8l1.5 1.5L10.2 6.6"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="8" cy="8" r="2.1"/><circle cx="8" cy="8" r="5.6" stroke-dasharray="2.6 1.8"/></symbol>
+    <symbol id="i-dot" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="2.5" y="2.5" width="11" height="11" rx="2.5"/></symbol>
+    <symbol id="i-chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></symbol>
+    <symbol id="i-book" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"><path d="M2 3h4.5A1.5 1.5 0 018 4.5V13a1.3 1.3 0 00-1.3-1.3H2zM14 3H9.5A1.5 1.5 0 008 4.5V13a1.3 1.3 0 011.3-1.3H14z"/></symbol>
+    <symbol id="i-out" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2.5H3.5a1 1 0 00-1 1v9a1 1 0 001 1H6M10.5 5l3 3-3 3M13.5 8H6"/></symbol>
+    <symbol id="i-check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6.3"/><path d="M5.4 8.2l1.8 1.8 3.4-3.7"/></symbol>
+    <symbol id="i-more" viewBox="0 0 16 16" fill="currentColor"><circle cx="3" cy="8" r="1.2"/><circle cx="8" cy="8" r="1.2"/><circle cx="13" cy="8" r="1.2"/></symbol>
+  </defs>
+</svg>
+
+<div class="shell">
+  <aside class="rail">
+    <div class="ico"><svg width="14" height="14"><use href="#i-chev" transform="rotate(-90 8 8)"/></svg></div>
+    <div style="height:14px"></div>
+    <div class="ico"><svg width="16" height="16"><use href="#i-dot"/></svg></div>
+    <div class="ico"><svg width="16" height="16"><use href="#i-dot"/></svg></div>
+    <div class="ico on"><svg width="16" height="16"><use href="#i-dot"/></svg></div>
+    <div class="ico"><svg width="16" height="16"><use href="#i-dot"/></svg></div>
+    <div class="ico"><svg width="16" height="16"><use href="#i-dot"/></svg></div>
+    <div class="ico"><svg width="16" height="16"><use href="#i-dot"/></svg></div>
+    <div class="sp"></div>
+    <div class="av">AS</div>
   </aside>
 
-  <main class="main">
-    <div class="crumbs">Propiedades › Apartamento Gran Vía 12</div>
-    <h1>Apartamento Gran Vía 12</h1>
-    <div class="tabs"><span>General</span><span>Check-in online</span><span class="on">Property Protection</span><span>Upselling</span><span>Tasas</span></div>
+  <div class="right">
+    <header class="top"><b>Guidebook test</b><span class="pill">Active</span><svg width="16" height="16"><use href="#i-chev"/></svg><svg class="dots" width="16" height="16" style="transform:rotate(90deg)"><use href="#i-more"/></svg></header>
+    <div class="body">
+      <nav class="sub">
+        <h3>Property <svg width="14" height="14" style="transform:rotate(90deg);color:var(--muted)"><use href="#i-chev"/></svg></h3>
+        <a><svg width="16" height="16"><use href="#i-dot"/></svg>Property info</a>
+        <a><svg width="16" height="16"><use href="#i-dot"/></svg>Online check-in</a>
+        <a><svg width="16" height="16"><use href="#i-dot"/></svg>Communications</a>
+        <hr>
+        <a><svg width="16" height="16"><use href="#i-dot"/></svg>Legal</a>
+        <a><svg width="16" height="16"><use href="#i-dot"/></svg>Identity verification</a>
+        <a><svg width="16" height="16"><use href="#i-dot"/></svg>Tourist taxes</a>
+        <hr>
+        <a><svg width="16" height="16"><use href="#i-dot"/></svg>Remote access</a>
+        <a class="on"><svg width="16" height="16"><use href="#i-shield"/></svg>Property Protection</a>
+        <hr>
+        <a><svg width="16" height="16"><use href="#i-dot"/></svg>Payments</a>
+        <a><svg width="16" height="16"><use href="#i-dot"/></svg>Check-out</a>
+        <a><svg width="16" height="16"><use href="#i-dot"/></svg>Upselling</a>
+        <a><svg width="16" height="16"><use href="#i-dot"/></svg>Certified invoices</a>
+        <hr>
+        <a><svg width="16" height="16"><use href="#i-dot"/></svg>Guidebooks</a>
+        <a><svg width="16" height="16"><use href="#i-dot"/></svg>Knowledge Base</a>
+        <a><svg width="16" height="16"><use href="#i-dot"/></svg>Branding</a>
+      </nav>
 
-    <section class="card">
-      <div class="row">
-        <div><h2>Damage Protection</h2><p class="sub" style="margin:0">Cubre daños accidentales durante la estancia, hasta el límite del plan.</p></div>
-        <span class="switch" aria-label="Activado"></span>
-      </div>
-    </section>
+      <main class="content">
+        <div class="wrap">
+          <div class="tabs">
+            <button class="tab on" data-tab="plans"><svg width="14" height="14"><use href="#i-shield"/></svg>Plans</button>
+            <button class="tab" data-tab="settings"><svg width="14" height="14"><use href="#i-gear"/></svg>Settings</button>
+          </div>
 
-    <section class="card">
-      <h2>Plan</h2>
-      <p class="sub">Límite de cobertura por reserva.</p>
-      <div class="plans" id="plans">
-        <button class="plan on" data-plan="1500"><b>1.500 €</b><small>desde 20,50 € por reserva</small></button>
-        <button class="plan" data-plan="2500"><b>2.500 €</b><small>desde 23,50 € por reserva</small></button>
-        <button class="plan" data-plan="5000"><b>5.000 €</b><small>desde 28,50 € por reserva</small></button>
-      </div>
-    </section>
+          <!-- PLANS -->
+          <div class="panel" id="p-plans">
+            <div class="sec">
+              <div class="h">Property Protection <svg class="dots" width="18" height="18"><use href="#i-more"/></svg></div>
+              <p class="d">Activate your damage protection program, collect a traditional security deposit, or active both to allow the guest yo choose one. this will request your guests to make a payment of the option selected during the online check-in process.</p>
+              <div class="opts" id="opts">
+                <button class="opt" data-opt="deposit"><div class="oh"><span class="rd"></span>Security Deposit</div><div class="od">Provide to your guests a simple, online and secure way to make their deposit.</div><span class="lk">Learn more</span></button>
+                <button class="opt on" data-opt="dpp"><div class="oh"><span class="rd"></span>Damage Protection Program</div><div class="od">Maximize profit by making your guests pay a protection fee, and each stay is covered up to your chosen limit.</div><span class="lk">Learn more</span></button>
+                <button class="opt" data-opt="both"><div class="oh"><span class="rd"></span>Security Deposit + Damage Protection Program</div><div class="od">Activate both options and let your guests decide what's the best match to their needs.</div></button>
+              </div>
+            </div>
 
-    <section class="card">
-      <h2>¿Quién paga el Damage Protection?</h2>
-      <p class="sub">Elige si lo paga el huésped al hacer el check-in o lo pagas tú.</p>
-      <div class="payer" id="payer">
-        <button class="opt on" data-payer="guest">
-          <span class="radio"></span>
-          <span>
-            <b>Huésped
-              <span class="tip" tabindex="0"><i class="ic">i</i><span class="bubble">El huésped paga la protección al hacer el check-in online.</span></span>
-            </b>
-            <p>Se le cobra en la guest app. Puedes añadir un fee extra.</p>
-          </span>
-        </button>
-        <button class="opt" data-payer="host">
-          <span class="radio"></span>
-          <span>
-            <b>Host
-              <span class="tip" tabindex="0"><i class="ic">i</i><span class="bubble">Pagas tú la protección. Se activa en la fecha de check-in de cada reserva que tenga al menos un huésped registrado. El coste se apunta en tu wallet como Damage Protection y se descuenta a final de mes. Si eliminas la reserva antes de la fecha de check-in, no se cobra; si la eliminas ese día o después, se cobra igual. El huésped no ve nada.</span></span>
-            </b>
-            <p>Se descuenta de tu wallet a final de mes. El huésped no ve nada.</p>
-          </span>
-        </button>
-      </div>
+            <div class="sec" id="s-dpp">
+              <div class="h sm">Damage Protection Program</div>
+              <p class="d" style="margin-bottom:14px">Standard protection plans (1,500€, 2,500€, and 5,000€ limits) are covered by Chekin’s Program Policy. <b style="color:var(--navy)">(All prices shown exclude VAT.)</b></p>
+              <div class="lks"><span><svg width="16" height="16"><use href="#i-book"/></svg>Chekin Program Policy</span><span><svg width="16" height="16"><use href="#i-book"/></svg>Stellar Program Policy</span></div>
+              <div class="lims" id="lims"></div>
+            </div>
 
-      <div class="how" id="how">
-        <h3>Cómo se cobra</h3>
-        <ul>
-          <li><span class="n">1</span><span>Se activa en la <b>fecha de check-in</b> de cada reserva que tenga <b>al menos un huésped registrado</b>.</span></li>
-          <li><span class="n">2</span><span>El coste se apunta en tu wallet como <b>«Damage Protection»</b> y se descuenta <b>a final de mes</b>. El precio depende del plan, las noches y el precio por noche.</span></li>
-          <li><span class="n">3</span><span>Reserva eliminada <b>antes</b> de la fecha de check-in: <span class="ok">no se cobra</span>. Eliminada ese día o después, o no eliminada: <span class="no">se cobra</span>.</span></li>
-          <li><span class="n">4</span><span>En la guest app no aparece nada: ni depósito, ni Damage Protection, ni waiver.</span></li>
-        </ul>
-      </div>
-    </section>
+            <!-- NEW: who pays -->
+            <div class="sec" id="s-payer">
+              <div class="h sm">Who pays the Damage Protection?</div>
+              <p class="d">Choose whether the guest pays the protection during online check-in or you pay it yourself.</p>
+              <div class="seg" id="payer">
+                <button data-payer="guest" class="on">Guest
+                  <span class="tip l" tabindex="0"><svg width="15" height="15"><use href="#i-info"/></svg><span class="bub">The guest pays the protection during online check-in.</span></span>
+                </button>
+                <button data-payer="host">Host
+                  <span class="tip" tabindex="0"><svg width="15" height="15"><use href="#i-info"/></svg><span class="bub">You pay the protection. It is activated on the check-in date of every booking that has at least one registered guest. The cost is added to your wallet as Damage Protection and deducted at the end of the month. If you delete the booking before the check-in date, you are not charged; if you delete it on that date or later, you are still charged. The guest doesn't see anything.</span></span>
+                </button>
+              </div>
+              <div class="how" id="how">
+                <b class="t">How you are charged</b>
+                <div class="r"><svg width="16" height="16"><use href="#i-check"/></svg><span>The protection is activated on the <b>check-in date</b> of every booking that has <b>at least one registered guest</b>.</span></div>
+                <div class="r"><svg width="16" height="16"><use href="#i-check"/></svg><span>The cost is added to your wallet as <b>Damage Protection</b> and deducted <b>at the end of the month</b>. The price depends on the plan, the nights and the nightly price.</span></div>
+                <div class="r"><svg width="16" height="16"><use href="#i-check"/></svg><span>Booking deleted <b>before</b> the check-in date: <span class="ok">not charged</span>. Deleted on that date or later, or not deleted: <span class="no">charged</span>.</span></div>
+                <div class="r"><svg width="16" height="16"><use href="#i-check"/></svg><span>Guests see nothing in the guest app: no deposit, no damage protection, no waiver.</span></div>
+              </div>
+            </div>
 
-    <section class="card" id="feeCard">
-      <div class="row">
-        <div>
-          <h2>Fee extra
-            <span class="tip" tabindex="0" style="vertical-align:-2px"><i class="ic">i</i><span class="bubble">Importe que sumas al precio de la protección y que paga el huésped. Solo se puede usar cuando paga el huésped.</span></span>
-          </h2>
-          <p class="sub" style="margin:0">Se suma al precio que paga el huésped.</p>
+            <div class="sec" id="s-rev">
+              <div class="h sm">Revenue</div>
+              <p class="d">Enter damage protection fee to guests</p>
+              <div class="seg" id="fee">
+                <button data-fee="without" class="on">Without additional fee</button>
+                <button data-fee="with">With additional fee</button>
+              </div>
+              <div class="field" id="feeField"><input class="inp" value="5.00 €" aria-label="Additional fee"></div>
+              <div class="note" id="feeNote"><svg width="15" height="15"><use href="#i-info"/></svg>An additional fee can't be added when the host pays the protection.</div>
+              <div style="margin-top:20px"><button class="btn"><svg width="16" height="16"><use href="#i-out"/></svg>Export settings to other properties</button></div>
+            </div>
+          </div>
+
+          <!-- SETTINGS (as today) -->
+          <div class="panel" id="p-settings" hidden>
+            <div class="sec">
+              <div class="h">Property Protection Settings</div>
+              <p class="d">Select if the guest should always pay a property protection option or if they can skip this step.</p>
+              <div class="seg" id="req"><button class="on">Optional</button><button>Mandatory</button></div>
+              <div class="note" id="reqNote"><svg width="15" height="15"><use href="#i-info"/></svg>Not used while the host pays the protection: guests are not asked to pay anything.</div>
+              <div class="h sm" style="margin-top:22px">Booking sources</div>
+              <p class="d">Select the booking sources in which the payment will be excluded.</p>
+              <div class="sel">Exempted booking sources <svg width="14" height="14"><use href="#i-chev"/></svg></div>
+              <div class="hint">Optional</div>
+            </div>
+          </div>
+
+          <div class="foot">Chekin</div>
         </div>
-        <div class="field" id="feeField"><input class="input" id="fee" value="5,00 €" aria-label="Fee extra"></div>
-      </div>
-      <div class="note" id="feeNote">Cuando pagas tú, no se puede activar el fee extra.</div>
-    </section>
-  </main>
-</div>
-
-<div class="savebar">
-  <span class="dirty" id="dirty"></span>
-  <button class="btn sec" id="discard">Descartar</button>
-  <button class="btn pri" id="save" disabled>Guardar</button>
-</div>
-
-<div class="scrim" id="scrim" role="dialog" aria-modal="true" aria-labelledby="mt">
-  <div class="modal">
-    <h2 id="mt">¿Confirmas que pagarás tú el Damage Protection?</h2>
-    <p>A partir de ahora, la protección de cada reserva la pagas tú. El precio no es fijo: depende del plan, de las noches y del precio por noche de cada reserva. Se activa en la fecha de check-in si hay al menos un huésped registrado, se apunta en tu wallet y se descuenta a final de mes.</p>
-    <div class="ex">
-      <div class="hd"><span>Ejemplos con tu plan de <span id="exPlan">1.500 €</span></span><span>Pagas</span></div>
-      <div id="exRows"></div>
-    </div>
-    <div class="ex-foot">Precios sin IVA.</div>
-    <label class="check"><input type="checkbox" id="agree"><span>Entiendo que pagaré la protección de cada reserva y que el precio cambia según la reserva.</span></label>
-    <div class="actions">
-      <button class="btn sec" id="cancel">Cancelar</button>
-      <button class="btn pri" id="confirm" disabled>Confirmar</button>
+      </main>
     </div>
   </div>
 </div>
 
+<div class="savebar" id="savebar"><span>You have unsaved changes</span><button class="btn" id="discard">Cancel</button><button class="btn pri" id="save">Save</button></div>
+
+<div class="scrim" id="scrim" role="dialog" aria-modal="true" aria-labelledby="mt">
+  <div class="modal">
+    <h2 id="mt">Confirm that you will pay for the Damage Protection</h2>
+    <p>From now on, you pay the protection of every booking. The price is not fixed: it depends on the plan, the nights and the nightly price of each booking. It is activated on the check-in date if there is at least one registered guest, added to your wallet and deducted at the end of the month.</p>
+    <div class="ex" id="ex"></div>
+    <div class="vat">Prices exclude VAT.</div>
+    <label class="chk"><input type="checkbox" id="agree"><span>I understand that I will pay the protection of every booking and that the price changes from one booking to another.</span></label>
+    <div class="acts"><button class="btn" id="cancel">Cancel</button><button class="btn pri" id="confirm" disabled>Confirm</button></div>
+  </div>
+</div>
 <div class="toast" id="toast"></div>
 
 <script>
-var PLANS={1500:{base:20.5,night:3},2500:{base:23.5,night:3.5},5000:{base:28.5,night:4}};
-var EXAMPLES=[{n:3,rate:100},{n:5,rate:120},{n:7,rate:200}];
-var saved={payer:'guest',plan:'1500'}, cur={payer:'guest',plan:'1500'};
+// Plans exactly as shown on the staging screen (dashboard-ng.chekintest.xyz)
+var PLANS=[
+ {name:'€ 1500 Protection Limit',tag:'',desc:'Instant, essential damage coverage that ensures peace of mind for everyone.',days:7,base:28,extra:1},
+ {name:'€ 2500 Protection Limit',tag:'',desc:'Designed for properties seeking robust protection with seamless claims processing for both parties.',days:7,base:42,extra:4},
+ {name:'€ 4500 Protection Limit',tag:'Guaranteed by Stellar Trust',desc:'Full coverage with extra benefits, ideal for high-value properties.',days:4,base:60,extra:8},
+ {name:'€ 4500 Protection Limit',tag:'',desc:'Premium properties need advanced protection with comprehensive coverage and quicker claim support.',days:3,base:65,extra:7}
+];
+var EX=[{n:3,rate:100},{n:10,rate:120},{n:7,rate:200}];
+var saved={opt:'dpp',plan:0,payer:'guest',fee:'without'}, cur=JSON.parse(JSON.stringify(saved));
 var $=function(id){return document.getElementById(id)};
-function eur(x){return x.toFixed(2).replace('.',',')+' €'}
-function price(plan,n,rate){var p=PLANS[plan],v=p.base+Math.max(0,n-3)*p.night;if(rate>150)v=v*rate/150;return Math.round(v*100)/100}
-function planLabel(p){return Number(p).toLocaleString('es-ES')+' €'}
+function eur(x){return x.toFixed(2)+'€'}
+function price(p,n,rate){var v=p.base+Math.max(0,n-p.days)*p.extra;if(rate>150)v=v*rate/150;return Math.round(v*100)/100}
 
+$('lims').innerHTML=PLANS.map(function(p,i){return '<button class="lim" data-plan="'+i+'"><div class="oh"><span class="rd"></span>'+p.name+(p.tag?' <small>'+p.tag+'</small>':'')+'</div><div class="od" style="font-weight:400;line-height:20px">'+p.desc+'</div>'+
+ '<div class="pc"><div class="r"><span>Price calculation:</span><svg width="15" height="15" style="color:var(--muted)"><use href="#i-info"/></svg></div>'+
+ '<div class="r"><span>Base price <small>(first '+p.days+' days)</small></span><span>'+eur(p.base)+'</span></div>'+
+ '<div class="r"><span>Additional days</span><span>'+eur(p.extra)+' /Days</span></div>'+
+ '<div class="r"><span>Nightly rate multiplier<br><small>(If it is &gt; €150)</small></span><span>Reservation nightly price / 150</span></div></div></button>'}).join('');
+
+function each(sel,fn){document.querySelectorAll(sel).forEach(fn)}
 function render(){
-  document.querySelectorAll('#payer .opt').forEach(function(b){b.classList.toggle('on',b.dataset.payer===cur.payer)});
-  document.querySelectorAll('#plans .plan').forEach(function(b){b.classList.toggle('on',b.dataset.plan===cur.plan)});
-  var host=cur.payer==='host';
+  each('#opts .opt',function(b){b.classList.toggle('on',b.dataset.opt===cur.opt)});
+  each('#lims .lim',function(b){b.classList.toggle('on',+b.dataset.plan===cur.plan)});
+  each('#payer button',function(b){b.classList.toggle('on',b.dataset.payer===cur.payer)});
+  var dpp=cur.opt!=='deposit', host=dpp&&cur.payer==='host';
+  $('s-dpp').hidden=$('s-payer').hidden=$('s-rev').hidden=!dpp;
   $('how').classList.toggle('show',host);
-  $('fee').disabled=host; $('feeField').classList.toggle('disabled',host); $('feeNote').classList.toggle('show',host);
-  var dirty=cur.payer!==saved.payer||cur.plan!==saved.plan;
-  $('save').disabled=!dirty; $('dirty').textContent=dirty?'Tienes cambios sin guardar':'';
+  if(host)cur.fee='without';
+  each('#fee button',function(b){b.classList.toggle('on',b.dataset.fee===cur.fee);b.disabled=host&&b.dataset.fee==='with'});
+  $('feeField').classList.toggle('show',cur.fee==='with');
+  $('feeNote').classList.toggle('show',host);
+  each('#req button',function(b){b.disabled=host});
+  $('reqNote').classList.toggle('show',host);
+  $('savebar').classList.toggle('show',JSON.stringify(cur)!==JSON.stringify(saved));
 }
-document.querySelectorAll('#payer .opt').forEach(function(b){b.onclick=function(e){if(e.target.closest('.tip'))return;cur.payer=b.dataset.payer;render()}});
-document.querySelectorAll('#plans .plan').forEach(function(b){b.onclick=function(){cur.plan=b.dataset.plan;render()}});
-$('discard').onclick=function(){cur={payer:saved.payer,plan:saved.plan};render()};
+each('#opts .opt',function(b){b.onclick=function(){cur.opt=b.dataset.opt;render()}});
+each('#lims .lim',function(b){b.onclick=function(){cur.plan=+b.dataset.plan;render()}});
+each('#payer button',function(b){b.onclick=function(){cur.payer=b.dataset.payer;render()}});
+each('#fee button',function(b){b.onclick=function(){cur.fee=b.dataset.fee;render()}});
+each('#req button',function(b){b.onclick=function(){each('#req button',function(x){x.classList.toggle('on',x===b)})}});
+each('.tab',function(t){t.onclick=function(){each('.tab',function(x){x.classList.toggle('on',x===t)});$('p-plans').hidden=t.dataset.tab!=='plans';$('p-settings').hidden=t.dataset.tab!=='settings'}});
 
-function openModal(){
-  $('exPlan').textContent=planLabel(cur.plan);
-  $('exRows').innerHTML=EXAMPLES.map(function(e){return '<div class="r"><span>'+e.n+' noches a '+e.rate+' €/noche</span><b>'+eur(price(cur.plan,e.n,e.rate))+'</b></div>'}).join('');
-  $('agree').checked=false; $('confirm').disabled=true; $('scrim').classList.add('show'); $('agree').focus();
-}
-function closeModal(){$('scrim').classList.remove('show')}
-function commit(msg){saved={payer:cur.payer,plan:cur.plan};render();toast(msg)}
 function toast(t){var el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(el._t);el._t=setTimeout(function(){el.classList.remove('show')},3200)}
-
+function commit(msg){saved=JSON.parse(JSON.stringify(cur));render();toast(msg)}
+function openModal(){
+  var p=PLANS[cur.plan];
+  $('ex').innerHTML='<div class="r"><span>Examples with your '+p.name+'</span><span>You pay</span></div>'+EX.map(function(e){return '<div class="r"><span>'+e.n+' nights at €'+e.rate+'/night</span><span>'+eur(price(p,e.n,e.rate))+'</span></div>'}).join('');
+  $('agree').checked=false;$('confirm').disabled=true;$('scrim').classList.add('show');$('agree').focus();
+}
 $('save').onclick=function(){
-  if(cur.payer==='host'&&saved.payer!=='host'){openModal();return}
-  commit(cur.payer==='host'?'Guardado.':'Guardado. El huésped vuelve a pagar el Damage Protection.');
+  if(cur.opt!=='deposit'&&cur.payer==='host'&&saved.payer!=='host'){openModal();return}
+  commit('Changes saved');
 };
+$('discard').onclick=function(){cur=JSON.parse(JSON.stringify(saved));render()};
 $('agree').onchange=function(){$('confirm').disabled=!this.checked};
-$('confirm').onclick=function(){closeModal();commit('Guardado. A partir de ahora pagas tú el Damage Protection.')};
-$('cancel').onclick=function(){closeModal();cur.payer='guest';render()};
+$('confirm').onclick=function(){$('scrim').classList.remove('show');commit('Changes saved. From now on, you pay the Damage Protection.')};
+$('cancel').onclick=function(){$('scrim').classList.remove('show');cur.payer='guest';render()};
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&$('scrim').classList.contains('show'))$('cancel').click()});
 render();
 </script>
