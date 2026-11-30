@@ -238,6 +238,7 @@
             </div>
 
             <div class="sec" id="s-rev">
+              <div id="revBox">
               <div class="h sm">Revenue</div>
               <p class="d">Enter damage protection fee to guests</p>
               <div class="seg" id="fee">
@@ -245,8 +246,9 @@
                 <button data-fee="with">With additional fee</button>
               </div>
               <div class="field" id="feeField"><input class="inp" value="5.00 €" aria-label="Additional fee"></div>
-              <div class="note" id="feeNote"><svg width="15" height="15"><use href="#i-info"/></svg>An additional fee can't be added when the host pays the protection.</div>
-              <div style="margin-top:20px"><button class="btn"><svg width="16" height="16"><use href="#i-out"/></svg>Export settings to other properties</button></div>
+              <div style="height:20px"></div>
+              </div>
+              <div><button class="btn"><svg width="16" height="16"><use href="#i-out"/></svg>Export settings to other properties</button></div>
             </div>
           </div>
 
@@ -314,9 +316,9 @@ function render(){
   $('s-dpp').hidden=$('s-payer').hidden=$('s-rev').hidden=!dpp;
   $('how').classList.toggle('show',host);
   if(host)cur.fee='without';
-  each('#fee button',function(b){b.classList.toggle('on',b.dataset.fee===cur.fee);b.disabled=host&&b.dataset.fee==='with'});
+  $('revBox').hidden=host;
+  each('#fee button',function(b){b.classList.toggle('on',b.dataset.fee===cur.fee)});
   $('feeField').classList.toggle('show',cur.fee==='with');
-  $('feeNote').classList.toggle('show',host);
   each('#req button',function(b){b.disabled=host});
   $('reqNote').classList.toggle('show',host);
   $('savebar').classList.toggle('show',JSON.stringify(cur)!==JSON.stringify(saved));
